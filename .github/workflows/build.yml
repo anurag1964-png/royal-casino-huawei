@@ -43,6 +43,7 @@ jobs:
 
           cp index.html app/src/main/assets/index.html
           cp avtaar.jpg app/src/main/assets/avtaar.jpg
+          cp gifts.jpg app/src/main/assets/gifts.jpg 
           cp agconnect-services.json app/agconnect-services.json
           cp release.jks app/release.jks
 
@@ -107,8 +108,8 @@ jobs:
                   applicationId "com.playzone.royalcasino.hw"
                   minSdk 21
                   targetSdk 34
-                  versionCode 7
-                  versionName "1.6"
+                  versionCode 8
+                  versionName "1.7"
               }
 
               signingConfigs {
