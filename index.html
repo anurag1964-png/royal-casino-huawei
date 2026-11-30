@@ -159,7 +159,15 @@ html,body{
 #seat-4{left:83%;top:31%}
 #seat-5{left:85%;top:64%}
 
-.seat.bot{pointer-events:auto;cursor:pointer}
+.seat.bot{pointer-events:auto;cursor:default}
+.seat.bot.gift-target{cursor:pointer}
+.seat.bot.gift-target .avwrap .av{
+  border-color:#fde047;
+  box-shadow:0 0 18px rgba(253,224,71,.95),0 0 32px rgba(245,158,11,.75);
+  animation:targetPulse .85s ease-in-out infinite alternate;
+}
+@keyframes targetPulse{0%{transform:scale(1)}100%{transform:scale(1.12)}}
+
 .seat.fold{opacity:.42;filter:grayscale(.8)}
 .avwrap{position:relative;width:var(--av);height:var(--av);border-radius:50%;transition:all .2s ease}
 .avwrap .av{
@@ -217,27 +225,41 @@ html,body{
 .bcards.show .cw+.cw{margin-left:calc(var(--w)*-.24)}
 
 .handlbl{font-size:11px;font-weight:900;color:#fde68a;background:rgba(0,0,0,.85);border:1.5px solid #b8891d;border-radius:99px;padding:1px 12px;margin-bottom:3px;white-space:nowrap;box-shadow:0 3px 8px #000}
+.me-row{display:flex;align-items:center;gap:7px}
 .mebar{display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.85);border:1.5px solid #b8891d;border-radius:99px;padding:2px 10px 2px 3px;box-shadow:0 5px 14px #000a;--av:clamp(28px,7vmin,36px)}
+.gift-fab{
+  width:38px;height:38px;border-radius:50%;border:2px solid #fde047;
+  background:linear-gradient(145deg,#f59e0b,#92400e);color:#fff;font-size:19px;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;flex:none;
+  box-shadow:0 4px 12px rgba(0,0,0,.85),0 0 12px rgba(245,197,66,.55);
+  transition:transform .15s,box-shadow .15s;
+}
+.gift-fab:active{transform:scale(.92)}
+.gift-fab.picking{border-color:#22c55e;box-shadow:0 0 18px rgba(34,197,94,.95);animation:targetPulse .75s infinite alternate}
 
 .fchip{position:absolute;width:18px;height:18px;border-radius:50%;z-index:30;pointer-events:none;border:2px dashed #fff;box-shadow:0 3px 6px #000b;transition:left .55s cubic-bezier(.3,.8,.4,1),top .55s cubic-bezier(.3,.8,.4,1);animation:spinchip .55s linear}
 @keyframes spinchip{from{transform:rotateX(0) scale(1.15)}to{transform:rotateX(720deg) scale(1)}}
 .fchip.g{background:radial-gradient(var(--ca1) 30%,var(--ca2))}.fchip.r{background:radial-gradient(var(--cb1) 30%,var(--cb2))}.fchip.bl{background:radial-gradient(var(--cc1) 30%,var(--cc2))}
 
-/* PRO 3D GIFT ANIMATION SYSTEM */
+/* PRO 3D GIFT ANIMATION SYSTEM (gifts.jpg 5x2 sprite) */
+.gift-sprite{
+  background-image:url('gifts.jpg');
+  background-size:500% 200%;
+  background-repeat:no-repeat;
+}
 .gift3d-fly{
   position:absolute;z-index:60;pointer-events:none;
-  width:72px;height:72px;display:flex;align-items:center;justify-content:center;
-  font-size:56px;line-height:1;
-  filter:drop-shadow(0 12px 14px rgba(0,0,0,.9)) drop-shadow(0 0 12px rgba(255,215,0,.45));
-  transition:left 1.35s cubic-bezier(.25,.7,.35,1), top 1.35s cubic-bezier(.25,.7,.35,1), transform 1.35s ease, opacity .5s ease;
+  width:68px;height:68px;border-radius:14px;border:2px solid #fde047;
+  box-shadow:0 12px 18px rgba(0,0,0,.9),0 0 16px rgba(255,215,0,.6);
+  transition:left 1.85s cubic-bezier(.22,.65,.35,1), top 1.85s cubic-bezier(.22,.65,.35,1), transform 1.85s ease, opacity .55s ease;
   transform-style:preserve-3d;
 }
 .gift3d-fly.stay{animation:giftHover3D 1s ease-in-out infinite alternate}
 .gift3d-fly.punch{animation:giftPunch .45s ease-in-out 3}
 .gift3d-fly.recoil{animation:gunRecoil .35s ease-out 2}
-@keyframes giftHover3D{0%{transform:scale(1.18) rotateY(-12deg) translateY(0)}100%{transform:scale(1.28) rotateY(12deg) translateY(-6px)}}
-@keyframes giftPunch{0%{transform:scale(1.0) translateX(-10px)}50%{transform:scale(1.45) translateX(8px) rotate(-15deg)}100%{transform:scale(1.15) translateX(0)}}
-@keyframes gunRecoil{0%{transform:scale(1.25) rotate(0deg)}30%{transform:scale(1.38) rotate(-22deg) translateY(-6px)}100%{transform:scale(1.25) rotate(0deg)}}
+@keyframes giftHover3D{0%{transform:scale(1.15) rotateY(-12deg) translateY(0)}100%{transform:scale(1.24) rotateY(12deg) translateY(-6px)}}
+@keyframes giftPunch{0%{transform:scale(1.0) translateX(-10px)}50%{transform:scale(1.38) translateX(8px) rotate(-14deg)}100%{transform:scale(1.12) translateX(0)}}
+@keyframes gunRecoil{0%{transform:scale(1.2) rotate(0deg)}30%{transform:scale(1.32) rotate(-20deg) translateY(-6px)}100%{transform:scale(1.2) rotate(0deg)}}
 
 .muzzle-flash{position:absolute;z-index:65;pointer-events:none;font-size:44px;animation:flashBang .35s ease-out forwards;filter:drop-shadow(0 0 18px #f59e0b)}
 @keyframes flashBang{0%{transform:scale(.4);opacity:1}50%{transform:scale(1.5);opacity:1}100%{transform:scale(1.9);opacity:0}}
@@ -250,18 +272,21 @@ html,body{
 }
 @keyframes blastWave{0%{transform:translate(-50%,-50%) scale(.2);opacity:1}40%{transform:translate(-50%,-50%) scale(1.35);opacity:1}100%{transform:translate(-50%,-50%) scale(1.9);opacity:0}}
 
-/* Gift Box Modal */
+/* Gift Box Modal (10 Golden 3D Gifts Only) */
 .gift-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:10px 0}
 .gitem{
   background:linear-gradient(145deg,#1e3a5f,#0c1c33);
-  border:1.5px solid #b8891d;border-radius:12px;padding:8px 4px;
-  color:#fde68a;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;
+  border:1.5px solid #b8891d;border-radius:12px;padding:5px;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
   box-shadow:0 5px 10px rgba(0,0,0,.6),inset 0 1px 1px rgba(255,255,255,.25);
   transition:transform .15s,border-color .15s;
 }
 .gitem:active{transform:scale(.92);border-color:#fff}
-.gitem .ico{font-size:32px;line-height:1;filter:drop-shadow(0 4px 5px rgba(0,0,0,.8))}
-.gitem span{font-size:10px;font-weight:800;color:#e2e8f0}
+.gitem .gpic{
+  width:64px;height:64px;border-radius:10px;
+  border:1.5px solid rgba(253,224,71,.7);
+  box-shadow:0 3px 8px rgba(0,0,0,.75);
+}
 
 #ctrl{flex:none;display:grid;grid-template-columns:repeat(6,1fr);gap:5px;padding:5px 8px;background:linear-gradient(#0b1828,#050c16);border-top:1px solid #6b4a12;z-index:20}
 .btn{border:0;border-radius:10px;font-weight:900;color:#fff;font-size:11px;padding:6px 3px;min-height:38px;cursor:pointer;letter-spacing:.3px;box-shadow:0 3px 0 rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.35);line-height:1.1;display:flex;flex-direction:column;align-items:center;justify-content:center}
@@ -308,12 +333,8 @@ html,body{
 .gbtn.danger{background:linear-gradient(#ef4444,#991b1b);color:#fff}
 .gbtn.green{background:linear-gradient(#22c55e,#15803d);color:#fff}
 
-.streak-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}
-.sday{background:rgba(0,0,0,.45);border:1px solid #78350f;border-radius:8px;padding:6px 4px;font-size:10px}
-.sday.claimed{border-color:#22c55e;background:rgba(34,197,94,.15)}
-.sday.today{border-color:#f59e0b;box-shadow:0 0 8px rgba(245,158,11,.6);background:rgba(245,158,11,.2)}
-.sday b{display:block;color:#fde68a;font-size:11px;margin:2px 0}
-.sday.day7{grid-column:span 4;background:linear-gradient(135deg,#78350f,#2a1205);border-color:#f59e0b}
+.daily-card{background:linear-gradient(135deg,#451a03,#1c1917);border:1.5px solid #f59e0b;border-radius:12px;padding:14px;margin:10px 0}
+.daily-card .big{font-size:24px;font-weight:950;color:#fde68a;margin:4px 0}
 
 .disclaimer-box{text-align:left;background:rgba(0,0,0,.55);border:1px solid #b8891d;border-radius:9px;padding:6px 10px;margin:4px 0 0;font-size:9.5px;line-height:1.3;color:#94a3b8}
 .disclaimer-box b{color:#fde68a}
@@ -346,7 +367,7 @@ html,body{
 
     <button class="btn-reward-ad" id="btnRewardHeader" title="Watch Video for Free Chips">
       <span class="ad-icon-pulse"></span>
-      <span id="btnHeaderTxt">▶ FREE CHIPS</span>
+      <span id="btnHeaderTxt">▶ +150K</span>
     </button>
 
     <button class="pill" id="hBuy" title="Get Chips"><span class="coin"></span><span id="myChipsH">0</span><span class="plus">+</span></button>
@@ -410,14 +431,14 @@ html,body{
 
     <div style="display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;margin:4px 0;">
       <button class="btn-bonus-timer" id="btn2HrBonus">
-        <span id="btn2HrTxt">🎁 CLAIM 300K FREE</span>
+        <span id="btn2HrTxt">🎁 CLAIM 50K FREE</span>
       </button>
       <button class="btn-reward-ad" id="btnRewardLobby" style="padding:7px 12px;font-size:11px;">
         <span class="ad-icon-pulse"></span>
-        <span id="btnLobbyTxt">▶ WATCH AD · GET CHIPS</span>
+        <span id="btnLobbyTxt">▶ WATCH AD · +150K</span>
       </button>
       <button class="gbtn" id="lStore">🪙 Get Chips</button>
-      <button class="gbtn sec" id="lStreak">📅 Daily Bonus</button>
+      <button class="gbtn sec" id="lDaily">📅 Daily Bonus</button>
       <button class="gbtn sec" id="lRules">📖 Rules</button>
       <button class="gbtn sec" id="lClose" hidden>Back to Table</button>
       <button class="gbtn danger" id="lExit">⏹ Exit</button>
@@ -442,11 +463,11 @@ html,body{
   </div>
 </div>
 
-<!-- 3D Gift Box Modal -->
+<!-- 3D Gift Box Modal (Gifts Only) -->
 <div class="modal" id="giftM" hidden>
-  <div class="sheet" style="max-width:540px;">
-    <h2 id="giftTitle">🎁 Send 3D Gift</h2>
-    <p>Tap any gift to send it directly to this player</p>
+  <div class="sheet" style="max-width:480px;">
+    <h2>🎁 Gift Box</h2>
+    <p>Tap a gift, then tap any player's face on the table</p>
     <div class="gift-grid" id="giftGrid"></div>
     <div><button class="gbtn sec" id="giftClose">Cancel</button></div>
   </div>
@@ -470,7 +491,7 @@ html,body{
     <div style="margin:6px 0;display:flex;gap:6px;justify-content:center;flex-wrap:wrap;">
       <button class="btn-reward-ad" id="btnBrokeWatchAd" style="padding:8px 14px;font-size:11.5px;">
         <span class="ad-icon-pulse"></span>
-        <span id="btnBrokeTxt">▶ Watch Ad (Instant Refill)</span>
+        <span id="btnBrokeTxt">▶ Watch Ad (+150K)</span>
       </button>
       <button class="gbtn green" id="brokeOffer">Starter Pack ($0.99)</button>
     </div>
@@ -482,14 +503,18 @@ html,body{
   </div>
 </div>
 
-<!-- Daily Streak Modal -->
+<!-- Daily Bonus Modal (Simple 250K Daily Reward) -->
 <div class="modal" id="dailyM" hidden>
-  <div class="sheet">
-    <h2>7-Day Login Streak</h2>
-    <p>Return daily to unlock virtual chip rewards!</p>
-    <div class="streak-grid" id="streakGrid"></div>
+  <div class="sheet" style="max-width:420px;">
+    <h2>📅 Daily Bonus</h2>
+    <p>Claim your free virtual chips once every day!</p>
+    <div class="daily-card">
+      <div style="font-size:32px">🪙</div>
+      <div class="big">+250K CHIPS</div>
+      <div id="dailyStatus" style="font-size:11px;color:#cbd5e1">Ready to claim today</div>
+    </div>
     <div>
-      <button class="gbtn" id="dailyClaim">Claim Reward</button>
+      <button class="gbtn" id="dailyClaim">Claim +250K</button>
       <button class="gbtn sec" id="dailyClose">Close</button>
     </div>
   </div>
@@ -506,7 +531,6 @@ html,body{
     </div>
   </div>
 </div>
-
 <script>
 (function(){
 'use strict';
@@ -581,24 +605,26 @@ const SFX=(function(){
 })();
 
 /* =========================================================
-   PERSISTENT SAVE + HUAWEI IAP RECEIPTS + TIMERS
+   PERSISTENT SAVE + HUAWEI IAP RECEIPTS + ECONOMY (OPTION B)
    ========================================================= */
-const SKEY='r3c_huawei_v16';
-const AD_COOLDOWN_MS = 300000;      // 5 mins between rewarded ads
+const SKEY='r3c_huawei_v17';
+const AD_COOLDOWN_MS = 180000;      // 3 mins between rewarded ads
+const AD_REWARD_AMT  = 150000;      // 150K fixed per ad
 const TWO_HR_MS      = 7200000;     // 2 hours = 7,200,000 ms
-const TWO_HR_REWARD  = 300000;      // 300K chips
+const TWO_HR_REWARD  = 50000;       // 50K chips
+const DAILY_REWARD   = 250000;      // 250K daily bonus
 
 function getSig(s){
   let h=0x811c9dc5;
-  const str=`${s.chips}|${s.streakDay}|${s.lastDailyDate}|${s.adCooldownUntil||0}|${s.next2HrBonusAt||0}|${s.pendingAdReward||0}|R3C_HUAWEI_2026`;
+  const str=`${s.chips}|${s.lastDailyDate}|${s.adCooldownUntil||0}|${s.next2HrBonusAt||0}|${s.pendingAdReward||0}|R3C_HUAWEI_2026`;
   for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,0x01000193)}
   return(h>>>0).toString(16);
 }
 
 function loadSave(){
   const d={
-    chips:5000000,boot:10000,mute:false,hands:0,wins:0,best:0,
-    streakDay:1,lastDailyDate:'',adCooldownUntil:0,next2HrBonusAt:0,pendingAdReward:0,
+    chips:250000,boot:10000,mute:false,hands:0,wins:0,best:0,
+    lastDailyDate:'',adCooldownUntil:0,next2HrBonusAt:0,pendingAdReward:0,
     processedReceipts:[],sig:''
   };
   try{
@@ -618,14 +644,14 @@ function persist(){
 }
 
 /* =========================================================
-   GLOBAL CHIPS FORMATTER (K / M / B)
+   GLOBAL CHIPS FORMATTER (FIXED: 40M, 100M, 300M, 50K, 150K)
    ========================================================= */
 function fmt(n){
   n=Math.round(n);
   const a=Math.abs(n);
-  if(a>=1e9)return (n/1e9).toFixed(n%1e9===0?0:2).replace(/\.?0+$/,'')+'B';
-  if(a>=1e6)return (n/1e6).toFixed(n%1e6===0?0:2).replace(/\.?0+$/,'')+'M';
-  if(a>=1e3)return (n/1e3).toFixed(n%1e3===0?0:1).replace(/\.?0+$/,'')+'K';
+  if(a>=1e9)return (n/1e9).toFixed(2).replace(/\.00$/,'').replace(/(\.\d)0$/,'$1')+'B';
+  if(a>=1e6)return (n/1e6).toFixed(2).replace(/\.00$/,'').replace(/(\.\d)0$/,'$1')+'M';
+  if(a>=1e3)return (n/1e3).toFixed(1).replace(/\.0$/,'')+'K';
   return String(n);
 }
 
@@ -638,11 +664,6 @@ const TABLE_TIERS=[
   {name:'Table 6 · Emperor Club', boot:10000000, unlock:400000000}
 ];
 const TIER_NAMES=['Club Lounge','Bronze Suite','Silver Room','Gold VIP','Diamond Salon','Emperor Club'];
-
-function getTierAdReward(bootVal){
-  const b=bootVal||S.boot||10000;
-  return b*30;
-}
 
 /* =========================================================
    HUAWEI IAP ENGINE (6 Consumable Chip Packs)
@@ -796,19 +817,19 @@ const GLOBAL_PLAYERS=[
 ];
 
 /* =========================================================
-   10 PRO 3D GIFTS CATALOG
+   10 GOLDEN 3D GIFTS CATALOG (Matched to gifts.jpg 5x2 grid)
    ========================================================= */
 const GIFTS=[
-  {id:'shoe',    icon:'👞', name:'Shoe',     react:['Hey! Watch it! 👞','Nice try! 😅']},
-  {id:'softy',   icon:'🍦', name:'Softy',    react:['Yummy! 🍦','Sweet! 😋']},
-  {id:'cake',    icon:'🎂', name:'Cake',     react:['Thanks for cake! 🎂','Delicious! 🎉']},
-  {id:'rose',    icon:'🌹', name:'Red Rose', react:['Thank you! 💖','So classy! 🌹']},
-  {id:'like',    icon:'👍', name:'Like',     react:['Respect! 👍','Good game! 😎']},
-  {id:'dislike', icon:'👎', name:'Dislike',  react:['Really?! 😒','Wait & watch! 😤']},
-  {id:'boxing',  icon:'🥊', name:'Boxing',   react:['Ouch! Strong punch! 🥊','Bring it on! 💪']},
-  {id:'pistol',  icon:'🔫', name:'Pistol',   react:['Whoa! Double shot! 😱','Missed me! 😎']},
-  {id:'mfinger', icon:'🖕', name:'Finger',   react:['Whoa! Easy there! 😂','Bold move! 🔥']},
-  {id:'bomb',    icon:'💣', name:'Bomb',     react:['BOOM! 💥 Crazy!','Table exploded! 🔥']}
+  {id:'shoe',    col:0, row:0, react:['Hey! Watch it!','Nice try! 😅']},
+  {id:'softy',   col:1, row:0, react:['Yummy! 😋','Sweet treat!']},
+  {id:'cake',    col:2, row:0, react:['Thanks for cake!','Delicious! 🎉']},
+  {id:'rose',    col:3, row:0, react:['Thank you! 💖','So classy!']},
+  {id:'like',    col:4, row:0, react:['Respect!','Good game! 😎']},
+  {id:'dislike', col:0, row:1, react:['Really?! 😒','Wait & watch! 😤']},
+  {id:'boxing',  col:1, row:1, react:['Ouch! Strong punch!','Bring it on! 💪']},
+  {id:'pistol',  col:2, row:1, react:['Whoa! Double shot! 😱','Missed me! 😎']},
+  {id:'mfinger', col:3, row:1, react:['Easy there! 😂','Bold move! 🔥']},
+  {id:'bomb',    col:4, row:1, react:['BOOM! 💥 Crazy!','Table exploded! 🔥']}
 ];
 
 /* =========================================================
@@ -939,7 +960,7 @@ const P=[
 
 let curTier=1;
 let pendingBoot=null;
-let activeTargetBot=-1;
+let selectedGiftId=null;
 
 function populateBots(){
   const pool=[];
@@ -959,9 +980,7 @@ function populateBots(){
     P[i].noise=(Math.random()-0.5)*0.16;
     renderSeatMeta(i);
   }
-}
-
-/* =========================================================
+}/* =========================================================
    TIMERS & UI HELPERS
    ========================================================= */
 const timeouts=[];
@@ -981,7 +1000,7 @@ function toast(t){
 function updateAdAndBonusUI(){
   const remAd=Math.max(0,(save.adCooldownUntil||0)-Date.now());
   const inAdCd=remAd>0;
-  const curRefill=fmt(getTierAdReward(S.boot));
+  const curRefill=fmt(AD_REWARD_AMT);
   const btns=[$('#btnRewardHeader'),$('#btnRewardLobby'),$('#btnBrokeWatchAd')];
   btns.forEach(b=>{if(b)b.disabled=inAdCd});
 
@@ -1005,10 +1024,10 @@ function updateAdAndBonusUI(){
       const hh=String(Math.floor(tot/3600)).padStart(2,'0');
       const mm=String(Math.floor((tot%3600)/60)).padStart(2,'0');
       const ss=String(tot%60).padStart(2,'0');
-      t2.textContent=`⏳ 300K IN ${hh}:${mm}:${ss}`;
+      t2.textContent=`⏳ 50K IN ${hh}:${mm}:${ss}`;
     }else{
       b2.disabled=false;
-      t2.textContent='🎁 CLAIM 300K FREE';
+      t2.textContent='🎁 CLAIM 50K FREE';
     }
   }
 }
@@ -1024,7 +1043,7 @@ function claim2HrBonus(){
   updateControls();
   updateAdAndBonusUI();
   SFX.win();
-  toast('🎉 +300K Free Bonus Claimed!');
+  toast('🎉 +50K Free Bonus Claimed!');
   buildLobby(!S.started);
 }
 
@@ -1127,7 +1146,7 @@ function flyTo(seatI){
 }
 
 /* =========================================================
-   SEATS & AVATARS (avtaar.jpg 10x5 sprite mapping)
+   SEATS & AVATARS (avtaar.jpg 10x5 + Left Fixed Gift Button)
    ========================================================= */
 function buildSeats(){
   for(let i=0;i<6;i++){
@@ -1137,17 +1156,20 @@ function buildSeats(){
         <div class="bubble" id="bub-0"></div>
         <div class="handlbl" id="handLbl" hidden>HIGH CARD</div>
         <div class="mycards" id="cards-0"></div>
-        <div class="mebar">
-          <div class="avwrap" id="avw-0">
-            <svg class="ring" viewBox="0 0 60 60"><circle class="bg" cx="30" cy="30" r="26"/><circle class="fg" id="rf-0" cx="30" cy="30" r="26"/></svg>
-            <div class="av" id="av-0">${svgYouAvatar()}</div>
-            <div class="dealer" id="dealer-0" hidden>D</div>
+        <div class="me-row">
+          <button class="gift-fab" id="btnGiftBox" title="Open Gift Box">🎁</button>
+          <div class="mebar">
+            <div class="avwrap" id="avw-0">
+              <svg class="ring" viewBox="0 0 60 60"><circle class="bg" cx="30" cy="30" r="26"/><circle class="fg" id="rf-0" cx="30" cy="30" r="26"/></svg>
+              <div class="av" id="av-0">${svgYouAvatar()}</div>
+              <div class="dealer" id="dealer-0" hidden>D</div>
+            </div>
+            <div>
+              <div class="nm">You</div>
+              <div class="ch" id="ch-0">0</div>
+            </div>
+            <div class="st" id="st-0">READY</div>
           </div>
-          <div>
-            <div class="nm">You</div>
-            <div class="ch" id="ch-0">0</div>
-          </div>
-          <div class="st" id="st-0">READY</div>
         </div>
         <div class="tag" id="tag-0">WINNER 🏆</div>`;
     }else{
@@ -1164,7 +1186,12 @@ function buildSeats(){
         <div class="ch" id="ch-${i}">0</div>
         <div class="st" id="st-${i}">WAITING</div>
         <div class="bcards" id="cards-${i}"></div>`;
-      s.onclick=()=>openGiftBox(i);
+      s.querySelector('#avw-'+i).onclick=()=>{
+        if(!selectedGiftId)return;
+        const gId=selectedGiftId;
+        clearGiftPickMode();
+        send3DGift(0,i,gId);
+      };
     }
   }
 }
@@ -1210,30 +1237,57 @@ function flipUp(i){
 }
 
 /* =========================================================
-   PRO 3D GIFT BOX + SLOW ANIMATION + 3-SEC STAY + BOT GIFTS
+   PRO 3D GIFT BOX (gifts.jpg 5x2) + SLOW FLY + 3s STAY
+   + HUMAN-LIKE RANDOM BOT REPLIES
    ========================================================= */
+function giftBgPos(g){
+  const posX=(g.col/4)*100;
+  const posY=g.row*100;
+  return `${posX}% ${posY}%`;
+}
+
+function enterGiftPickMode(giftId){
+  selectedGiftId=giftId;
+  const fab=$('#btnGiftBox');
+  if(fab)fab.classList.add('picking');
+  for(let i=1;i<6;i++){
+    const st=$('#seat-'+i);
+    if(st)st.classList.add('gift-target');
+  }
+  toast('🎁 Tap any player face on the table to send!');
+}
+
+function clearGiftPickMode(){
+  selectedGiftId=null;
+  const fab=$('#btnGiftBox');
+  if(fab)fab.classList.remove('picking');
+  for(let i=1;i<6;i++){
+    const st=$('#seat-'+i);
+    if(st)st.classList.remove('gift-target');
+  }
+}
+
 function buildGiftBoxUI(){
   const grid=$('#giftGrid');
   grid.innerHTML='';
   GIFTS.forEach(g=>{
     const btn=document.createElement('button');
     btn.className='gitem';
-    btn.innerHTML=`<div class="ico">${g.icon}</div><span>${g.name}</span>`;
+    btn.innerHTML=`<div class="gpic gift-sprite" style="background-position:${giftBgPos(g)}"></div>`;
     btn.onclick=()=>{
       $('#giftM').hidden=true;
-      if(activeTargetBot>=1){
-        send3DGift(0,activeTargetBot,g.id);
-        activeTargetBot=-1;
-      }
+      enterGiftPickMode(g.id);
     };
     grid.appendChild(btn);
   });
 }
 
-function openGiftBox(botId){
-  activeTargetBot=botId;
-  const target=P[botId];
-  $('#giftTitle').textContent=`🎁 Send 3D Gift to ${target.name}`;
+function openGiftBox(){
+  if(selectedGiftId){
+    clearGiftPickMode();
+    toast('Gift selection cancelled');
+    return;
+  }
   $('#giftM').hidden=false;
 }
 
@@ -1245,31 +1299,31 @@ function send3DGift(fromId,toId,giftId){
 
   const wr=wrap.getBoundingClientRect();
   const rA=A.getBoundingClientRect(),rB=B.getBoundingClientRect();
-  const startX=rA.left+rA.width/2-wr.left-36;
-  const startY=rA.top+rA.height/2-wr.top-36;
-  const endX=rB.left+rB.width/2-wr.left-36;
-  const endY=rB.top+rB.height/2-wr.top-36;
+  const startX=rA.left+rA.width/2-wr.left-34;
+  const startY=rA.top+rA.height/2-wr.top-34;
+  const endX=rB.left+rB.width/2-wr.left-34;
+  const endY=rB.top+rB.height/2-wr.top-34;
 
   SFX.giftSend();
 
   const el=document.createElement('div');
-  el.className='gift3d-fly';
-  el.textContent=g.icon;
+  el.className='gift3d-fly gift-sprite';
+  el.style.backgroundPosition=giftBgPos(g);
   el.style.left=startX+'px';
   el.style.top=startY+'px';
-  el.style.transform='scale(0.65) rotateY(0deg)';
+  el.style.transform='scale(0.6) rotateY(0deg)';
   wrap.appendChild(el);
 
   requestAnimationFrame(()=>{
     requestAnimationFrame(()=>{
       el.style.left=endX+'px';
       el.style.top=endY+'px';
-      el.style.transform='scale(1.22) rotateY(360deg)';
+      el.style.transform='scale(1.18) rotateY(360deg)';
     });
   });
 
   setTimeout(()=>{
-    const cx=endX+36,cy=endY+36;
+    const cx=endX+34,cy=endY+34;
 
     if(g.id==='pistol'){
       el.classList.add('recoil');
@@ -1291,7 +1345,6 @@ function send3DGift(fromId,toId,giftId){
         blast.style.left=cx+'px';
         blast.style.top=cy+'px';
         wrap.appendChild(blast);
-        el.textContent='💥';
         setTimeout(()=>blast.remove(),900);
       },550);
     }else if(g.id==='boxing'){
@@ -1304,15 +1357,21 @@ function send3DGift(fromId,toId,giftId){
       buzz(25);
     }
 
-    const msg=g.react[ri(0,g.react.length-1)];
-    bubble(toId,msg);
+    /* Human-like random bot reply: sometimes replies, sometimes stays quiet */
+    if(toId>=1&&Math.random()<0.45){
+      const replyDelay=rnd(550,1450);
+      setTimeout(()=>{
+        const msg=g.react[ri(0,g.react.length-1)];
+        bubble(toId,msg);
+      },replyDelay);
+    }
 
     setTimeout(()=>{
       el.style.opacity='0';
-      setTimeout(()=>el.remove(),520);
+      setTimeout(()=>el.remove(),560);
     },3000);
 
-  },1360);
+  },1860);
 }
 
 function spawnMuzzle(wrap,x,y){
@@ -1326,15 +1385,15 @@ function spawnMuzzle(wrap,x,y){
 }
 
 function scheduleRandomBotGift(){
-  const delay=rnd(11000,19000);
+  const delay=rnd(15000,28000);
   setTimeout(()=>{
-    if(S.active&&!anyModalOpen()&&!isAdPaused){
+    if(S.active&&!anyModalOpen()&&!isAdPaused&&Math.random()<0.65){
       const bots=P.filter(p=>p.isBot&&!p.folded);
       if(bots.length>0){
         const sender=bots[ri(0,bots.length-1)];
         const targets=P.filter(p=>p.id!==sender.id&&!p.folded);
         if(targets.length>0){
-          const target=Math.random()<0.48&&!P[0].folded?P[0]:targets[ri(0,targets.length-1)];
+          const target=Math.random()<0.45&&!P[0].folded?P[0]:targets[ri(0,targets.length-1)];
           const g=GIFTS[ri(0,GIFTS.length-1)];
           send3DGift(sender.id,target.id,g.id);
         }
@@ -1345,7 +1404,7 @@ function scheduleRandomBotGift(){
 }
 
 /* =========================================================
-   CONTROLS & CORE TEEN PATTI LOOP (6 PLAYERS)
+   CONTROLS & CORE TEEN PATTI LOOP (1..10 TABLE COUNTDOWN)
    ========================================================= */
 function updateControls(){
   const me=P[0],my=S.active&&S.turn===0&&!me.folded&&!S.busy,n=alive().length;
@@ -1368,7 +1427,7 @@ function updateControls(){
 function cdShow(t){const e=$('#cdn');e.textContent=t;e.classList.remove('on');void e.offsetWidth;e.classList.add('on')}
 
 function countdownStart(){
-  clearAll();S.gen++;S.active=false;S.busy=true;S.turn=-1;timerStop();
+  clearAll();clearGiftPickMode();S.gen++;S.active=false;S.busy=true;S.turn=-1;timerStop();
   for(let i=0;i<6;i++){
     P[i].hand=[];P[i].folded=false;P[i].seen=false;
     renderCards(i,'none');
@@ -1379,19 +1438,25 @@ function countdownStart(){
   S.pot=0;S.stake=S.boot;
   banner('Welcome to '+TIER_NAMES[Math.max(0,curTier-1)]);
   renderChips();updateControls();
-  let n=3;
+  let n=1;
   const tick=()=>{
     if(anyModalOpen()||isAdPaused){later(tick,400);return}
-    if(n<=0){startRound();return}
-    banner(`Game begins in ${n}...`);cdShow(n);SFX.tone(520+(3-n)*110,0,.14,'triangle',.18);n--;
+    if(n>10){startRound();return}
+    banner(`Game starting... ${n}`);cdShow(n);SFX.tone(440+n*38,0,.12,'triangle',.16);n++;
     later(tick,1000);
   };
-  later(tick,900);
+  later(tick,700);
 }
 
 function startRound(){
   clearAll();S.gen++;S.busy=false;
-  if(pendingBoot){S.boot=pendingBoot;save.boot=pendingBoot;pendingBoot=null}
+  if(pendingBoot){
+    S.boot=pendingBoot;save.boot=pendingBoot;pendingBoot=null;
+    applyTheme(S.boot,true);
+    populateBots();
+    countdownStart();
+    return;
+  }
   applyTheme(S.boot,true);
 
   if(P[0].chips<S.boot){
@@ -1575,6 +1640,7 @@ function humanPack(){if(!S.active||S.turn!==0||S.busy)return;timerStop();buzz(20
 function humanSS(){const me=P[0];if(!S.active||S.turn!==0||S.busy)return;if(alive().length===2)showdown(0);else if(me.seen&&P[prevActive(0)].seen)requestSideShow(0)}
 
 function leaveTableDirect(){
+  clearGiftPickMode();
   const me=P[0];
   if(S.active&&!me.folded){
     me.folded=true;setSt(0,'FOLDED','pack');$('#seat-0').classList.add('fold');
@@ -1612,7 +1678,7 @@ window.onUnityAdStart=function(){
 window.onUnityAdRewarded=function(){
   adRequestActive=false;
   resumeFromAd();
-  const refillAmt=getTierAdReward(S.boot);
+  const refillAmt=AD_REWARD_AMT;
   save.adCooldownUntil=Date.now()+AD_COOLDOWN_MS;
 
   if(S.active){
@@ -1672,7 +1738,7 @@ function triggerUnityRewardedAd(){
 }
 
 /* =========================================================
-   LOBBY, DAILY STREAK & RULES
+   LOBBY, DAILY BONUS (250K) & RULES
    ========================================================= */
 function buildLobby(first){
   $('#lobbySub').textContent=first?'Select a table room to play':'Table change takes effect next round';
@@ -1703,30 +1769,24 @@ function pickTable(b,first){
   else{pendingBoot=b;toast('New table starts next round')}
 }
 
-const STREAK_REWARDS=[1000000,1500000,2500000,4000000,6000000,9000000,15000000];
 function dayKey(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 
-function renderStreakModal(){
-  const grid=$('#streakGrid');grid.innerHTML='';
-  const today=dayKey(),alreadyClaimed=(save.lastDailyDate===today),curDay=save.streakDay||1;
-  STREAK_REWARDS.forEach((a,idx)=>{
-    const d=idx+1,isToday=d===curDay,claimed=alreadyClaimed?d<=curDay:d<curDay;
-    const el=document.createElement('div');
-    el.className=`sday ${claimed?'claimed':''} ${isToday?'today':''} ${d===7?'day7':''}`;
-    el.innerHTML=`Day ${d}<b>+${fmt(a)}</b><span>${claimed?'Claimed ✓':isToday?'Ready Now':'Locked'}</span>`;
-    grid.appendChild(el);
-  });
-  const btn=$('#dailyClaim');
+function renderDailyModal(){
+  const today=dayKey(),alreadyClaimed=(save.lastDailyDate===today);
+  const btn=$('#dailyClaim'),st=$('#dailyStatus');
   btn.disabled=alreadyClaimed;
-  btn.textContent=alreadyClaimed?'Claimed for Today':`Claim Day ${curDay} (+${fmt(STREAK_REWARDS[curDay-1])})`;
+  btn.textContent=alreadyClaimed?'Claimed for Today ✓':`Claim +${fmt(DAILY_REWARD)}`;
+  st.textContent=alreadyClaimed?'Come back tomorrow for your next 250K bonus!':'Ready to claim today';
 }
 
-function claimDailyStreak(){
+function claimDailyBonus(){
   const today=dayKey();if(save.lastDailyDate===today)return;
-  const curDay=save.streakDay||1,reward=STREAK_REWARDS[curDay-1]||1000000;
-  save.lastDailyDate=today;save.streakDay=(curDay%7)+1;
-  P[0].chips+=reward;save.chips=P[0].chips;persist();renderChips();updateControls();
-  renderStreakModal();toast(`+${fmt(reward)} Daily Reward Claimed!`);buildLobby(!S.started);
+  save.lastDailyDate=today;
+  P[0].chips+=DAILY_REWARD;save.chips=P[0].chips;persist();
+  renderChips();updateControls();renderDailyModal();
+  SFX.win();
+  toast(`🎉 +${fmt(DAILY_REWARD)} Daily Bonus Claimed!`);
+  buildLobby(!S.started);
 }
 
 function buildRules(){
@@ -1752,17 +1812,18 @@ function bind(){
   $('#bSS').onclick=humanSS;
   $('#cards-0').onclick=humanSee;
 
-  $('#hLobby').onclick=()=>{buildLobby(false);$('#lobby').hidden=false};
+  $('#btnGiftBox').onclick=openGiftBox;
+  $('#giftClose').onclick=()=>{$('#giftM').hidden=true};
+
+  $('#hLobby').onclick=()=>{clearGiftPickMode();buildLobby(false);$('#lobby').hidden=false};
   $('#lClose').onclick=()=>{$('#lobby').hidden=true;if(S.started&&!S.active&&P[0].chips<S.boot)$('#brokeM').hidden=false};
   $('#hRules').onclick=$('#lRules').onclick=()=>{$('#rulesM').hidden=false};
   $('#rClose').onclick=()=>$('#rulesM').hidden=true;
 
   $('#btn2HrBonus').onclick=claim2HrBonus;
-  $('#lStreak').onclick=()=>{renderStreakModal();$('#dailyM').hidden=false};
-  $('#dailyClaim').onclick=claimDailyStreak;
+  $('#lDaily').onclick=()=>{renderDailyModal();$('#dailyM').hidden=false};
+  $('#dailyClaim').onclick=claimDailyBonus;
   $('#dailyClose').onclick=()=>$('#dailyM').hidden=true;
-
-  $('#giftClose').onclick=()=>{$('#giftM').hidden=true;activeTargetBot=-1};
 
   $('#btnRewardHeader').onclick=triggerUnityRewardedAd;
   $('#btnRewardLobby').onclick=triggerUnityRewardedAd;
@@ -1774,7 +1835,7 @@ function bind(){
   $('#brokeBuy').onclick=()=>openStore('Official Huawei IAP · Secure Chip Purchase');
   $('#storeClose').onclick=()=>{$('#storeM').hidden=true;if(!S.active&&S.started&&P[0].chips<S.boot)$('#brokeM').hidden=false};
 
-  $('#brokeClaimFree').onclick=()=>{$('#brokeM').hidden=true;renderStreakModal();$('#dailyM').hidden=false};
+  $('#brokeClaimFree').onclick=()=>{$('#brokeM').hidden=true;renderDailyModal();$('#dailyM').hidden=false};
   $('#brokeTable').onclick=()=>{$('#brokeM').hidden=true;buildLobby(false);$('#lobby').hidden=false};
 
   $('#hSound').onclick=()=>{save.mute=!save.mute;persist();$('#hSound').innerHTML=save.mute?'🔇':'🔊';SFX.init()};
