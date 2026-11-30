@@ -321,12 +321,24 @@ body[data-tier="5"]:not(.fxoff) .potnum:after,body[data-tier="6"]:not(.fxoff) .p
   .disclaimer-box p{font-size:9.5px;margin:1px 0}
 }
 
-/* Store Packs */
-.packs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+/* Store Packs (3x2 Landscape Grid - Zero Cutoff) */
+#storeM .sheet{max-width:760px;width:96%;padding:12px 16px}
+.packs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0}
 .pack{position:relative;padding:12px 6px 8px;border-radius:14px;border:1.5px solid #b8891d;background:linear-gradient(#1c3350,#0f2036);color:#fff;cursor:pointer;font-family:inherit}
-.pack b{display:block;font-size:16px;color:#fde68a}.pack .pr{display:block;margin-top:5px;background:linear-gradient(#22c55e,#15803d);border-radius:99px;padding:5px;font-weight:900;font-size:13px}
+.pack b{display:block;font-size:15px;color:#fde68a}.pack .pr{display:block;margin-top:5px;background:linear-gradient(#22c55e,#15803d);border-radius:99px;padding:5px;font-weight:900;font-size:13px}
 .pack .tg{position:absolute;top:-8px;left:50%;transform:translateX(-50%);background:#f59e0b;color:#111;font-size:9px;font-weight:900;padding:1px 8px;border-radius:99px;white-space:nowrap}
 .pack:active{transform:scale(.97)}
+@media (max-width:520px){.packs{grid-template-columns:1fr 1fr}}
+@media (max-height:460px){
+  #storeM .sheet{padding:8px 12px}
+  #storeM h2{font-size:16px;margin:2px 0 4px}
+  #storeM p{font-size:11px;margin:2px 0 6px}
+  .packs{gap:7px;margin:6px 0}
+  .pack{padding:9px 5px 6px}
+  .pack b{font-size:13px}
+  .pack .pr{padding:4px;font-size:12px;margin-top:4px}
+  #storeClose{margin-top:6px!important;padding:6px 16px;font-size:12px}
+}
 
 .gbtn{border:0;border-radius:12px;background:linear-gradient(#fde047,#d97706);color:#111;font-weight:900;padding:10px 18px;font-size:14px;cursor:pointer;margin:4px}
 .gbtn:disabled{opacity:.45;cursor:default;filter:grayscale(.7)}
@@ -469,7 +481,7 @@ body[data-tier="5"]:not(.fxoff) .potnum:after,body[data-tier="6"]:not(.fxoff) .p
 
     <div class="disclaimer-box">
       <b>LEGAL NOTICE & DISCLAIMER (18+ ONLY):</b>
-      <p><b>1. Amusement Only:</b> Intended for entertainment by adults (18+). No real money gambling.  |  <b>2. Virtual Chips:</b> Zero real currency value; cannot be redeemed or cashed out.  |  <b>3. Fair Play:</b> Cards shuffled using secure random number generators.</p>
+      <p><b>1. Amusement Only:</b> Intended for entertainment by adults (18+). No real money gambling.  |  <b>2. Virtual Chips:</b> Zero real currency value; cannot be redeemed or cashed out.  |  <b>3. Fair Play:</b> Cards shuffled using secure random number generators.</p>
     </div>
   </div>
 </div>
@@ -1447,6 +1459,8 @@ const HuaweiIAP = {
     if (window.HuaweiIAPBridge && typeof window.HuaweiIAPBridge.createPurchaseIntent === 'function') {
       try {
         toast('Opening Huawei AppGallery Payment...');
+        const sm = $('#storeMsg');
+        if (sm) sm.textContent = 'Opening Huawei AppGallery Payment...';
         window.HuaweiIAPBridge.createPurchaseIntent(sku);
         return;
       } catch (err) {
@@ -1490,7 +1504,10 @@ window.onHuaweiPurchaseSuccess = function(sku, purchaseToken) {
 };
 
 window.onHuaweiPurchaseFailure = function(code, message) {
-  toast(message ? ('Huawei IAP: ' + message) : 'Huawei IAP: Purchase cancelled');
+  const msg = message ? ('Huawei IAP: ' + message) : 'Huawei IAP: Purchase cancelled';
+  toast(msg);
+  const sm = $('#storeMsg');
+  if (sm) sm.textContent = msg;
 };
 
 function openStore(msg){
