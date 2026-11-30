@@ -42,6 +42,7 @@ jobs:
           mkdir -p app/src/main/res/mipmap-xxxhdpi
 
           cp index.html app/src/main/assets/index.html
+          cp avtaar.jpg app/src/main/assets/avtaar.jpg
           cp agconnect-services.json app/agconnect-services.json
           cp release.jks app/release.jks
 
@@ -106,8 +107,8 @@ jobs:
                   applicationId "com.playzone.royalcasino.hw"
                   minSdk 21
                   targetSdk 34
-                  versionCode 6
-                  versionName "1.5"
+                  versionCode 7
+                  versionName "1.6"
               }
 
               signingConfigs {
@@ -445,7 +446,7 @@ jobs:
       - name: Upload Signed APK & SHA-256
         uses: actions/upload-artifact@v4
         with:
-          name: Royal-3Card-Casino-Huawei-Release-v1.5
+          name: Royal-3Card-Casino-Huawei-Release-v1.6
           path: |
             app/build/outputs/apk/release/app-release.apk
             sha256.txt
