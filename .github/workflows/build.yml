@@ -106,8 +106,8 @@ jobs:
                   applicationId "com.playzone.royalcasino.hw"
                   minSdk 21
                   targetSdk 34
-                  versionCode 5
-                  versionName "1.4"
+                  versionCode 6
+                  versionName "1.5"
               }
 
               signingConfigs {
@@ -153,8 +153,16 @@ jobs:
               <uses-permission android:name="android.permission.VIBRATE" />
 
               <queries>
+                  <package android:name="com.huawei.appmarket" />
+                  <package android:name="com.huawei.hwid" />
                   <intent>
                       <action android:name="com.huawei.hms.core.aidlservice" />
+                  </intent>
+                  <intent>
+                      <action android:name="com.huawei.apptouch.updateservice" />
+                  </intent>
+                  <intent>
+                      <action android:name="com.huawei.appmarket.intent.action.AppDetail" />
                   </intent>
               </queries>
 
@@ -189,18 +197,19 @@ jobs:
           import android.os.Bundle;
           import android.view.View;
           import android.webkit.JavascriptInterface;
+          import android.webkit.WebChromeClient;
           import android.webkit.WebSettings;
           import android.webkit.WebView;
           import android.webkit.WebViewClient;
           import androidx.appcompat.app.AppCompatActivity;
 
+          import com.huawei.agconnect.AGConnectInstance;
           import com.huawei.hmf.tasks.Task;
           import com.huawei.hms.iap.Iap;
           import com.huawei.hms.iap.IapApiException;
           import com.huawei.hms.iap.IapClient;
           import com.huawei.hms.iap.entity.ConsumeOwnedPurchaseReq;
           import com.huawei.hms.iap.entity.InAppPurchaseData;
-          import com.huawei.hms.iap.entity.IsEnvReadyResult;
           import com.huawei.hms.iap.entity.OrderStatusCode;
           import com.huawei.hms.iap.entity.PurchaseIntentReq;
           import com.huawei.hms.iap.entity.PurchaseIntentResult;
@@ -226,6 +235,10 @@ jobs:
               protected void onCreate(Bundle savedInstanceState) {
                   super.onCreate(savedInstanceState);
 
+                  try {
+                      AGConnectInstance.initialize(getApplicationContext());
+                  } catch (Exception ignored) {}
+
                   getWindow().getDecorView().setSystemUiVisibility(
                       View.SYSTEM_UI_FLAG_FULLSCREEN
                       | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
@@ -242,6 +255,7 @@ jobs:
                   ws.setMediaPlaybackRequiresUserGesture(false);
 
                   webView.setWebViewClient(new WebViewClient());
+                  webView.setWebChromeClient(new WebChromeClient());
                   webView.addJavascriptInterface(new HuaweiIAPBridge(), "HuaweiIAPBridge");
                   webView.addJavascriptInterface(new UnityAdsBridge(), "UnityAdsBridge");
                   webView.loadUrl("file:///android_asset/index.html");
@@ -276,35 +290,33 @@ jobs:
               }
 
               private void callJS(final String js) {
-                  runOnUiThread(() -> webView.evaluateJavascript(js, null));
+                  runOnUiThread(() -> {
+                      if (webView != null) {
+                          webView.evaluateJavascript(js, null);
+                      }
+                  });
               }
 
               private void startHuaweiPurchase(final String sku) {
                   runOnUiThread(() -> {
                       pendingSku = sku;
-                      Task<IsEnvReadyResult> envTask = Iap.getIapClient(MainActivity.this).isEnvReady();
-                      envTask.addOnSuccessListener(envResult -> launchPurchaseIntent(sku))
-                             .addOnFailureListener(e -> handleIapFailure(e));
-                  });
-              }
-
-              private void launchPurchaseIntent(final String sku) {
-                  PurchaseIntentReq req = new PurchaseIntentReq();
-                  req.setProductId(sku);
-                  req.setPriceType(IapClient.PriceType.IN_APP_CONSUMABLE);
-                  Task<PurchaseIntentResult> task = Iap.getIapClient(MainActivity.this).createPurchaseIntent(req);
-                  task.addOnSuccessListener(result -> {
-                      Status status = result.getStatus();
-                      if (status != null && status.hasResolution()) {
-                          try {
-                              status.startResolutionForResult(MainActivity.this, REQ_CODE_BUY);
-                          } catch (IntentSender.SendIntentException e) {
-                              callJS("window.onHuaweiPurchaseFailure && window.onHuaweiPurchaseFailure(-1, 'Payment screen error');");
+                      PurchaseIntentReq req = new PurchaseIntentReq();
+                      req.setProductId(sku);
+                      req.setPriceType(IapClient.PriceType.IN_APP_CONSUMABLE);
+                      Task<PurchaseIntentResult> task = Iap.getIapClient(MainActivity.this).createPurchaseIntent(req);
+                      task.addOnSuccessListener(result -> {
+                          Status status = result.getStatus();
+                          if (status != null && status.hasResolution()) {
+                              try {
+                                  status.startResolutionForResult(MainActivity.this, REQ_CODE_BUY);
+                              } catch (IntentSender.SendIntentException e) {
+                                  callJS("window.onHuaweiPurchaseFailure && window.onHuaweiPurchaseFailure(-1, 'Payment screen error');");
+                              }
+                          } else {
+                              callJS("window.onHuaweiPurchaseFailure && window.onHuaweiPurchaseFailure(-1, 'No payment screen returned');");
                           }
-                      } else {
-                          callJS("window.onHuaweiPurchaseFailure && window.onHuaweiPurchaseFailure(-1, 'No payment screen returned');");
-                      }
-                  }).addOnFailureListener(e -> handleIapFailure(e));
+                      }).addOnFailureListener(this::handleIapFailure);
+                  });
               }
 
               private void handleIapFailure(Exception e) {
@@ -362,7 +374,7 @@ jobs:
               public class HuaweiIAPBridge {
                   @JavascriptInterface
                   public void initIAP() {
-                      Iap.getIapClient(MainActivity.this).isEnvReady();
+                      runOnUiThread(() -> Iap.getIapClient(MainActivity.this).isEnvReady());
                   }
 
                   @JavascriptInterface
@@ -373,9 +385,11 @@ jobs:
                   @JavascriptInterface
                   public void consumePurchase(String purchaseToken) {
                       if (purchaseToken == null || purchaseToken.isEmpty()) return;
-                      ConsumeOwnedPurchaseReq req = new ConsumeOwnedPurchaseReq();
-                      req.setPurchaseToken(purchaseToken);
-                      Iap.getIapClient(MainActivity.this).consumeOwnedPurchase(req);
+                      runOnUiThread(() -> {
+                          ConsumeOwnedPurchaseReq req = new ConsumeOwnedPurchaseReq();
+                          req.setPurchaseToken(purchaseToken);
+                          Iap.getIapClient(MainActivity.this).consumeOwnedPurchase(req);
+                      });
                   }
 
                   @JavascriptInterface
@@ -431,7 +445,7 @@ jobs:
       - name: Upload Signed APK & SHA-256
         uses: actions/upload-artifact@v4
         with:
-          name: Royal-3Card-Casino-Huawei-Release-v1.4
+          name: Royal-3Card-Casino-Huawei-Release-v1.5
           path: |
             app/build/outputs/apk/release/app-release.apk
             sha256.txt
